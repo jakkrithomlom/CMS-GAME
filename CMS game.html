@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CMS Mini Game Quiz</title>
+<style>
+       body {
+           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+           background-color: #f0f2f5;
+           display: flex;
+           justify-content: center;
+           align-items: center;
+           height: 100vh;
+           margin: 0;
+       }
+       .quiz-container {
+           background-color: white;
+           padding: 30px;
+           border-radius: 12px;
+           box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+           max-width: 500px;
+           width: 100%;
+           text-align: center;
+       }
+       h2 {
+           color: #1e3a8a;
+           margin-bottom: 20px;
+       }
+       .question {
+           font-size: 18px;
+           font-weight: bold;
+           margin-bottom: 20px;
+           color: #333;
+       }
+       .options {
+           display: flex;
+           flex-direction: column;
+           gap: 10px;
+       }
+       button {
+           background-color: #e5e7eb;
+           color: #374151;
+           border: none;
+           padding: 12px;
+           border-radius: 8px;
+           font-size: 16px;
+           cursor: pointer;
+           transition: all 0.2s ease;
+       }
+       button:hover {
+           background-color: #3b82f6;
+           color: white;
+       }
+       #result {
+           margin-top: 20px;
+           font-size: 18px;
+           font-weight: bold;
+       }
+       .score-board {
+           font-size: 22px;
+           color: #059669;
+       }
+       .hide {
+           display: none;
+       }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+<h2>🎮 CMS Quiz Challenge</h2>
+<hr style="border: 1px solid #e5e7eb; margin-bottom: 20px;">
+<div id="game-box">
+<div class="question" id="question-text">ข้อคำถามจะขึ้นตรงนี้</div>
+<div class="options" id="options-box">
+</div>
+</div>
+<div id="result-box" class="hide">
+<h3>จบเกมแล้ว! 🎉</h3>
+<p class="score-board" id="final-score">คุณได้คะแนน 0 / 3</p>
+<button onclick="restartGame()" style="background-color: #10b981; color: white; width: 100%;">เล่นอีกครั้ง</button>
+</div>
+<div id="feedback" style="margin-top: 15px; font-weight: bold;"></div>
+</div>
+<script>
+   const quizData = [
+       {
+           question: "1. จุดเด่นที่สุดของระบบ CMS คืออะไร?",
+           answers: [
+               { text: "ต้องเขียนโค้ดภาษาขั้นสูงเท่านั้น", correct: false },
+               { text: "ช่วยให้สร้างเว็บไซต์ได้โดยไม่ต้องเขียนโค้ด", correct: true },
+               { text: "ทำให้แต่งรูปภาพได้สวยงามกว่า Photoshop", correct: false }
+           ]
+       },
+       {
+           question: "2. ระบบ CMS ใดที่ได้รับความนิยมเป็นอันดับ 1 ของโลกในปัจจุบัน?",
+           answers: [
+               { text: "WordPress", correct: true },
+               { text: "Drupal", correct: false },
+               { text: "Shopify", correct: false }
+           ]
+       },
+       {
+           question: "3. หากต้องการเปิดเว็บ 'ร้านค้าออนไลน์สำเร็จรูป' ที่เน้นระบบจัดการสต็อกง่ายๆ ควรเลือกใช้อะไร?",
+           answers: [
+               { text: "Joomla!", correct: false },
+               { text: "HTML เปล่าๆ", correct: false },
+               { text: "Shopify หรือ WooCommerce", correct: true }
+           ]
+       }
+   ];
+   let currentQuestionIndex = 0;
+   let score = 0;
+   const questionElement = document.getElementById('question-text');
+   const optionsBox = document.getElementById('options-box');
+   const gameBox = document.getElementById('game-box');
+   const resultBox = document.getElementById('result-box');
+   const finalScoreElement = document.getElementById('final-score');
+   const feedbackElement = document.getElementById('feedback');
+   function startGame() {
+       currentQuestionIndex = 0;
+       score = 0;
+       gameBox.classList.remove('hide');
+       resultBox.classList.add('hide');
+       feedbackElement.innerText = "";
+       showQuestion();
+   }
+   function showQuestion() {
+       feedbackElement.innerText = "";
+       const currentQuestion = quizData[currentQuestionIndex];
+       questionElement.innerText = currentQuestion.question;
+       optionsBox.innerHTML = '';
+       currentQuestion.answers.forEach(answer => {
+           const button = document.createElement('button');
+           button.innerText = answer.text;
+           button.addEventListener('click', () => selectAnswer(answer));
+           optionsBox.appendChild(button);
+       });
+   }
+   function selectAnswer(answer) {
+       if (answer.correct) {
+           score++;
+           feedbackElement.style.color = "#059669";
+           feedbackElement.innerText = "ถูกต้อง! 🎉";
+       } else {
+           feedbackElement.style.color = "#dc2626";
+           feedbackElement.innerText = "ยังไม่ถูกนะ.. ❌";
+       }
+       // หน่วงเวลา 1 แปบเพื่อให้เห็นเฉลย ก่อนไปข้อต่อไป
+       setTimeout(() => {
+           currentQuestionIndex++;
+           if (currentQuestionIndex < quizData.length) {
+               showQuestion();
+           } else {
+               showResult();
+           }
+       }, 1200);
+   }
+   function showResult() {
+       gameBox.classList.add('hide');
+       resultBox.classList.remove('hide');
+       feedbackElement.innerText = "";
+       finalScoreElement.innerText = `คุณได้คะแนน ${score} / ${quizData.length}`;
+   }
+   function restartGame() {
+       startGame();
+   }
+   // เริ่มเกมครั้งแรกเมื่อโหลดหน้าเว็บ
+   startGame();
+</script>
+</body>
+</html>
